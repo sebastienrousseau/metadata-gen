@@ -13,5 +13,12 @@ for target in $(cargo fuzz list); do
   cp "$release/$target" "$OUT/"
   seeds=("fuzz/corpus/$target" tests/regression_corpus tests/escape_corpus)
   [ -d "fuzz/regressions/$target" ] && seeds+=("fuzz/regressions/$target")
-  find "${seeds[@]}" -type f -exec zip -q -j "$OUT/${target}_seed_corpus.zip" {} +
+  # Files in different seed directories share names, so each keeps its
+  # path, with / turned into _, as its name in the flat zip.
+  stage="$(mktemp -d)"
+  while IFS= read -r -d '' f; do
+    cp "$f" "$stage/${f//\//_}"
+  done < <(find "${seeds[@]}" -type f ! -name .gitkeep -print0)
+  (cd "$stage" && zip -q -r "$OUT/${target}_seed_corpus.zip" .)
+  rm -rf "$stage"
 done

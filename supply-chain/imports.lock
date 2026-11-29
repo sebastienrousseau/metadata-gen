@@ -5,6 +5,10 @@
 version = "0.0.10"
 audited_as = "0.0.9"
 
+[[unpublished.metadata-gen]]
+version = "0.0.11"
+audited_as = "0.0.10"
+
 [[publisher.anstyle]]
 version = "1.0.14"
 when = "2026-03-13"
@@ -296,8 +300,8 @@ user-login = "BurntSushi"
 user-name = "Andrew Gallant"
 
 [[publisher.metadata-gen]]
-version = "0.0.9"
-when = "2026-11-01"
+version = "0.0.10"
+when = "2026-11-29"
 user-id = 186843
 user-login = "sebastienrousseau"
 user-name = "Sebastien Rousseau"
