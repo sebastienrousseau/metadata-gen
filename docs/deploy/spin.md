@@ -44,7 +44,7 @@ declares the dependency:
 
 ```toml
 [component.frontmatter.dependencies]
-"metadata-gen:lib/metadata@0.0.10" = { path = "../../../wasi/target/wasm32-wasip2/release/metadata_gen_component.wasm" }
+"metadata-gen:lib/metadata@0.0.11" = { path = "../../../wasi/target/wasm32-wasip2/release/metadata_gen_component.wasm" }
 ```
 
 The handler holds no parser: it reads the body, calls

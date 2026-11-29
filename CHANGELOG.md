@@ -5,6 +5,13 @@ All notable changes to `metadata-gen` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.11] - Unreleased
+
+### Changed
+
+- The version is 0.0.11 in every version-bearing file, the WIT package
+  (`metadata-gen:lib@0.0.11`) and the deploy samples included.
+
 ## [0.0.10] - 2026-11-29
 
 ### Security

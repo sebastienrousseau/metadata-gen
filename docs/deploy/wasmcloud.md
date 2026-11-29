@@ -71,7 +71,7 @@ Push the component to a registry, then apply a `WorkloadDeployment`
 that names it:
 
 ```bash
-wash oci push ghcr.io/<you>/metadata-gen-frontmatter:0.0.10 build/frontmatter.wasm
+wash oci push ghcr.io/<you>/metadata-gen-frontmatter:0.0.11 build/frontmatter.wasm
 ```
 
 Not run for this guide; see the note at the top. The cluster setup is
