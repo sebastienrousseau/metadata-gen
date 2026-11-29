@@ -20,7 +20,7 @@ wit_bindgen::generate!({
     inline: "
         package metadata-gen:http-handler;
         world handler {
-            import metadata-gen:lib/metadata@0.0.10;
+            import metadata-gen:lib/metadata@0.0.11;
         }
     ",
     path: "../../../wit",

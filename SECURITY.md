@@ -48,9 +48,11 @@ handling untrusted input of unbounded size should cap it before calling
 
 `fuzz/` holds libFuzzer targets for `extract_metadata`,
 `extract_meta_tags` and the HTML escape pair. A committed seed corpus
-and every fixed-bug reproducer are replayed on each push, and a
-nightly job fuzzes each target for ten minutes, carrying the grown
-corpus from one run to the next. To fuzz locally (nightly Rust and
+and every fixed-bug reproducer are replayed on each push.
+[ClusterFuzzLite](https://google.github.io/clusterfuzzlite/), built
+from `.clusterfuzzlite/`, fuzzes every target for ten minutes in
+total on each pull request, and nightly fuzzes `main` for ten minutes per target,
+carrying the grown corpus from one run to the next. To fuzz locally (nightly Rust and
 `cargo install --locked cargo-fuzz`):
 
 ```sh

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# ClusterFuzzLite batch fuzzing (#52): nightly, thirty minutes split
+# across the fuzz targets (ten each for the three today), on main's
+# HEAD. The grown corpus is stored as an artifact and seeds the next
+# run and code-change fuzzing; cflite_cron.yml prunes it. A crash fails
+# the run and is attached as an artifact.
+
+name: ClusterFuzzLite batch fuzzing
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  batch:
+    name: ClusterFuzzLite (batch, address)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Build fuzzers
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: address
+      - name: Run fuzzers
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: 1800
+          mode: batch
+          sanitizer: address

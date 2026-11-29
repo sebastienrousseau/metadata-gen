@@ -113,7 +113,8 @@ which keeps the original reachable through `Error::source`.
 - `fuzz/` holds three libFuzzer targets: `fuzz_extract_metadata`,
   `fuzz_extract_meta_tags` and `fuzz_html_escape` (escape/unescape
   round trip). The seed corpus and every fixed-bug reproducer replay on
-  each push.
+  each push; ClusterFuzzLite (`.clusterfuzzlite/`) fuzzes them on pull
+  requests and nightly.
 
 ## Coverage
 
