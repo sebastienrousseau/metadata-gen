@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.11] - Unreleased
 
+### CI
+
+- **Fuzzing runs on ClusterFuzzLite** (#52). OSS-Fuzz declined the
+  project (google/oss-fuzz#16656), since it takes projects that
+  already have a wide user base, and pointed to ClusterFuzzLite, which
+  runs in this repository's own Actions. `.clusterfuzzlite/` holds the
+  build (the former `fuzz/oss-fuzz/` Dockerfile and `build.sh`, the
+  seed zip now also carrying each target's regressions and the test
+  suite's regression and escape fixtures). `cflite_pr.yml` fuzzes
+  every target for ten minutes in total on each pull request,
+  `cflite_build.yml` uploads `main`'s build so a crash already on
+  `main` is not blamed on a pull request, `cflite_batch.yml` fuzzes
+  `main` nightly for ten minutes per target, and `cflite_cron.yml`
+  prunes the corpus. A crash fails the run and its input is attached
+  as an artifact.
+- The OSS-Fuzz build check and the nightly `fuzz-long` job in
+  `assurance.yml` are removed: the ClusterFuzzLite build runs the same
+  bad-build check, and batch fuzzing replaces `fuzz-long` with the
+  same ten minutes per target. Dependabot watches the base image in
+  `.clusterfuzzlite/`.
+
 ### Changed
 
 - The version is 0.0.11 in every version-bearing file, the WIT package

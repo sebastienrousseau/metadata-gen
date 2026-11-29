@@ -88,7 +88,8 @@ Every gate has a local equivalent:
 | `bench regression` (bench.yml) | `make bench-instructions BASE=<base binary>`, `make bench-gate` | PRs only; fails when a workload in `benches/instructions.rs` executes more than 1 % more instructions (Valgrind callgrind) than on the base commit. The Criterion timings (`make bench-gate`, +5 % at the 95 % interval) are reported as warnings, not gated, because shared runners move them by more than that |
 | `kani` (assurance.yml) | `make kani` | needs `cargo install --locked kani-verifier && cargo kani setup` |
 | `mutants (changed lines)` (assurance.yml) | `git diff main... -- src > d.diff && cargo mutants --in-diff d.diff` | PRs only; same 85 % floor |
-| `miri-full`, `fuzz-long`, `mutants-full` (assurance.yml) | `MIRIFLAGS=-Zmiri-strict-provenance cargo +nightly miri test --all-features --lib --tests`, `cargo +nightly fuzz run <target> -- -max_total_time=600`, `make mutants` | nightly schedule and manual dispatch only |
+| `miri-full`, `mutants-full` (assurance.yml) | `MIRIFLAGS=-Zmiri-strict-provenance cargo +nightly miri test --all-features --lib --tests`, `make mutants` | nightly schedule and manual dispatch only |
+| ClusterFuzzLite (cflite_pr.yml, cflite_batch.yml, cflite_cron.yml, cflite_build.yml) | `cargo +nightly fuzz run <target> -- -max_total_time=600` | builds from `.clusterfuzzlite/`; pull requests fuzz every target for 10 min in total, batch fuzzing on `main` nightly gives each target 10 min, then the corpus is pruned; a crash's input is a run artifact |
 | `release-hygiene` (quality.yml) | `make versions && make examples && make bench-smoke && make doc` | |
 | `docs-lint` | `make lint` | British spellings are house style; see `.codespellrc` |
 | `reuse-lint` | `uvx --with chardet reuse lint` | files without an inline header are covered by `REUSE.toml` |

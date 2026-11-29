@@ -49,7 +49,7 @@ updates:
       include: "scope"
 
   - package-ecosystem: docker
-    directory: "/fuzz/oss-fuzz"
+    directory: "/.clusterfuzzlite"
     schedule:
       interval: weekly
       day: monday
