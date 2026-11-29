@@ -415,7 +415,7 @@ make wasi         # WASI component: validate, size, native parity
 - Kani proofs ([`tests/kani/escape_html.rs`](tests/kani/escape_html.rs)) on every push that `escape_html` never panics on any one-char string and that `unescape_html(escape_html(s)) == s` for every one-char ASCII string, and enumeration ([`tests/test_escape_exhaustive.rs`](tests/test_escape_exhaustive.rs)) over every Unicode char and every ASCII string of up to three chars that escaping leaves no raw markup and `unescape_html` inverts it.
 - Miri on the unit tests per push, and on every test target with `-Zmiri-strict-provenance` nightly.
 - Mutation testing via `cargo-mutants` (`.cargo/mutants.toml`), gated at an 85 % kill rate on each pull request's changed lines and nightly on the whole crate.
-- Three fuzz targets replaying seed and regression corpora per push and fuzzed for ten minutes each nightly; `fuzz/oss-fuzz/` is ready for OSS-Fuzz.
+- Three fuzz targets replaying seed and regression corpora per push and fuzzed for ten minutes each nightly. OSS-Fuzz declined the project ([google/oss-fuzz#16656](https://github.com/google/oss-fuzz/pull/16656)), since it takes projects that already have a wide user base.
 - To fuzz locally, install nightly Rust and `cargo install --locked cargo-fuzz`, then run a target from the repository root (`-max_total_time` is in seconds; new corpus entries land in `fuzz/corpus/<target>/`):
 
   ```bash
