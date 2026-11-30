@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The version is 0.0.11 in every version-bearing file, the WIT package
   (`metadata-gen:lib@0.0.11`) and the deploy samples included.
+- `toml` 1.2.3 (with `toml_parser` 1.1.7), and the GitHub Actions
+  updates for `taiki-e/install-action` 2.90.11,
+  `EmbarkStudios/cargo-deny-action` 2.1.4 and
+  `github/codeql-action/upload-sarif` 4.39.5, from Dependabot (#166,
+  #167). cargo-vet covers both `toml` crates through their already
+  trusted publisher; only `supply-chain/imports.lock` changes.
 
 ## [0.0.10] - 2026-11-29
 
