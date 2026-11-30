@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `github/codeql-action/upload-sarif` 4.39.5, from Dependabot (#166,
   #167). cargo-vet covers both `toml` crates through their already
   trusted publisher; only `supply-chain/imports.lock` changes.
+- The ClusterFuzzLite base image `base-builder-rust:v1` moves to the
+  digest the tag now points at (`99ce521`), from Dependabot (#169).
 
 ## [0.0.10] - 2026-11-29
 
