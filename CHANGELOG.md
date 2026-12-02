@@ -5,6 +5,21 @@ All notable changes to `metadata-gen` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.12] - Unreleased
+
+### Security
+
+- **Cloudflare Workers sample: patched minimatch, tar and ws.** The
+  sample's `npm audit` turned red on `main` after 0.0.11 as new
+  advisories landed: minimatch 11.0.6 (GHSA-cf2h-pxjq-68xw), tar
+  7.5.23 through jco's weval (GHSA-7c32-79xj-j3jp and seventeen other
+  node-tar advisories, fixed only in 8.0.2) and ws 8.21.0 through
+  wrangler's miniflare (GHSA-37g9-w4hg-h9qr). `package.json` now
+  overrides them to 11.0.9, 8.0.2 and 8.23.0. tar 8 needs none of
+  minipass, minizlib, chownr, yallist or `@isaacs/fs-minipass`, so the
+  lockfile loses those five packages. The sample's crate and the
+  published library are unaffected.
+
 ## [0.0.11] - 2026-12-01
 
 ### CI

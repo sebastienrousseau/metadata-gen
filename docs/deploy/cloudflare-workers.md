@@ -44,9 +44,20 @@ npm run build   # cargo build of wasi/, then jco transpile into src/gen/
 npx --no-install wrangler deploy --dry-run --outdir dist   # bundle only
 ```
 
-`package.json` overrides `minimatch` to 11.0.6: jco 1.42.0 pulls
-10.2.6 through `@bytecodealliance/jco-std`, which GHSA-g3hv-75wg-m249
-affects. CI runs these three commands and `npm audit` on every push
+`package.json` overrides three transitive packages to patched
+versions, since their parents pin affected ones:
+
+- `minimatch` 11.0.9: jco 1.42.0 pulls 10.2.6 through
+  `@bytecodealliance/jco-std` (GHSA-g3hv-75wg-m249), and 11.0.0 to
+  11.0.6 are affected by GHSA-cf2h-pxjq-68xw.
+- `tar` 8.0.2: jco pulls 7.5.23 through `@bytecodealliance/weval`;
+  every 7.x release is affected by the node-tar advisories of
+  December 2026, fixed only in 8.0.2. weval uses tar in its install
+  script, which `npm ci --ignore-scripts` does not run.
+- `ws` 8.23.0: wrangler 4.162.0 pulls 8.21.0 through miniflare
+  (GHSA-37g9-w4hg-h9qr).
+
+CI runs these three commands and `npm audit` on every push
 (the `deploy sample (Cloudflare Workers)` job in `quality.yml`).
 
 `build.sh` runs `jco transpile ... --instantiation async`, which emits
