@@ -5,6 +5,17 @@ All notable changes to `metadata-gen` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The API docs move to docs.metadata-gen.com**, on Cloudflare Workers
+  instead of GitHub Pages, through the shared `docs.yml` with `host:
+  cloudflare`. `/` and `/metadata_gen` answer with a 301 to
+  `/metadata_gen/index.html`, every page gets security headers, a
+  missing page gets a 404 status, and doc.metadata-gen.com answers with
+  a 301 to the same path on docs.metadata-gen.com.
+
 ## [0.0.12] - Unreleased
 
 ### CI
