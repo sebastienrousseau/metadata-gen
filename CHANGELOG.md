@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.12] - Unreleased
 
+### CI
+
+- **crates.io publishing through Trusted Publishing.** `release.yml`
+  gains a `publish` job that runs after the GitHub release is
+  published and uploads the crate with a short-lived token from
+  `rust-lang/crates-io-auth-action`, so no registry token is stored or
+  used from a laptop. A version already on crates.io is skipped.
+
 ### Security
 
 - **Cloudflare Workers sample: patched minimatch, tar and ws.** The
