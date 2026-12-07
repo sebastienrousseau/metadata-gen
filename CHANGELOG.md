@@ -34,7 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   7.5.23 through jco's weval (GHSA-7c32-79xj-j3jp and seventeen other
   node-tar advisories, fixed only in 8.0.2) and ws 8.21.0 through
   wrangler's miniflare (GHSA-37g9-w4hg-h9qr). `package.json` now
-  overrides them to 11.0.9, 8.0.2 and 8.23.0. tar 8 needs none of
+  overrides them to 11.0.10, 8.0.2 and 8.23.0; minimatch 11.0.9, the
+  first override, was itself caught by GHSA-3924-r96c-gp9w (11.0.6 to
+  11.0.9) before the release. tar 8 needs none of
   minipass, minizlib, chownr, yallist or `@isaacs/fs-minipass`, so the
   lockfile loses those five packages. The sample's crate and the
   published library are unaffected.

@@ -47,9 +47,10 @@ npx --no-install wrangler deploy --dry-run --outdir dist   # bundle only
 `package.json` overrides three transitive packages to patched
 versions, since their parents pin affected ones:
 
-- `minimatch` 11.0.9: jco 1.42.0 pulls 10.2.6 through
-  `@bytecodealliance/jco-std` (GHSA-g3hv-75wg-m249), and 11.0.0 to
-  11.0.6 are affected by GHSA-cf2h-pxjq-68xw.
+- `minimatch` 11.0.10: jco 1.42.0 pulls 10.2.6 through
+  `@bytecodealliance/jco-std` (GHSA-g3hv-75wg-m249), 11.0.0 to 11.0.6
+  are affected by GHSA-cf2h-pxjq-68xw, and 11.0.6 to 11.0.9 by
+  GHSA-3924-r96c-gp9w.
 - `tar` 8.0.2: jco pulls 7.5.23 through `@bytecodealliance/weval`;
   every 7.x release is affected by the node-tar advisories of
   December 2026, fixed only in 8.0.2. weval uses tar in its install

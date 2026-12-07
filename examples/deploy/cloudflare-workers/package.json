@@ -15,7 +15,7 @@
     "@bytecodealliance/preview2-shim": "0.31.1"
   },
   "overrides": {
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "tar": "8.0.2",
     "ws": "8.23.0"
   }
