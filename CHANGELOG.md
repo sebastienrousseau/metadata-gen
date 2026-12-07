@@ -5,17 +5,43 @@ All notable changes to `metadata-gen` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The API docs move to docs.metadata-gen.com**, on Cloudflare Workers
+  instead of GitHub Pages, through the shared `docs.yml` with `host:
+  cloudflare`. `/` and `/metadata_gen` answer with a 301 to
+  `/metadata_gen/index.html`, every page gets security headers, a
+  missing page gets a 404 status, and doc.metadata-gen.com answers with
+  a 301 to the same path on docs.metadata-gen.com.
+
 ## [0.0.12] - Unreleased
+
+### CI
+
+- **crates.io publishing through Trusted Publishing.** `release.yml`
+  gains a `publish` job that runs after the GitHub release is
+  published and uploads the crate with a short-lived token from
+  `rust-lang/crates-io-auth-action`, so no registry token is stored or
+  used from a laptop. A version already on crates.io is skipped.
 
 ### Security
 
+- **serde_json advisories.** `serde_json` 1.0.157 is now the minimum, so
+  RUSTSEC-2026-0649 (unvalidated `RawValue` from a `Map`) and
+  RUSTSEC-2026-0650 (stack overflow on deeply nested input) cannot
+  resolve. Every lockfile (root, `fuzz`, `wasi` and the HTTP handler
+  sample) moves from 1.0.151 or 1.0.154 to 1.0.157.
 - **Cloudflare Workers sample: patched minimatch, tar and ws.** The
   sample's `npm audit` turned red on `main` after 0.0.11 as new
   advisories landed: minimatch 11.0.6 (GHSA-cf2h-pxjq-68xw), tar
   7.5.23 through jco's weval (GHSA-7c32-79xj-j3jp and seventeen other
   node-tar advisories, fixed only in 8.0.2) and ws 8.21.0 through
   wrangler's miniflare (GHSA-37g9-w4hg-h9qr). `package.json` now
-  overrides them to 11.0.9, 8.0.2 and 8.23.0. tar 8 needs none of
+  overrides them to 11.0.10, 8.0.2 and 8.23.0; minimatch 11.0.9, the
+  first override, was itself caught by GHSA-3924-r96c-gp9w (11.0.6 to
+  11.0.9) before the release. tar 8 needs none of
   minipass, minizlib, chownr, yallist or `@isaacs/fs-minipass`, so the
   lockfile loses those five packages. The sample's crate and the
   published library are unaffected.

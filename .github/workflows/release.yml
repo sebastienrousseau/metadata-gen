@@ -8,8 +8,11 @@
 # from docs/releases/vX.Y.Z.md, generated What's Changed, checksums,
 # Full Changelog).
 #
-# Publishing to crates.io stays a maintainer action after the published
-# release audit; this workflow never runs `cargo publish`.
+# Once the GitHub release is published, the `publish` job uploads the
+# crate to crates.io through Trusted Publishing: the job's GitHub OIDC
+# identity is exchanged for a short-lived token, so no registry token is
+# stored. A version already on crates.io is skipped, so a re-run is
+# harmless.
 
 name: Release
 
@@ -146,3 +149,50 @@ jobs:
             --title "metadata-gen ${tag#v}" \
             --notes-file release-notes.md \
             dist/*
+
+  publish:
+    name: publish to crates.io
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CRATE: metadata-gen
+    steps:
+      # No build cache here: this job holds a registry credential, so it
+      # builds from a clean target directory.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+      - name: Is this version already on crates.io?
+        id: published
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 30 \
+            -H "User-Agent: ${CRATE} release workflow (https://github.com/${GITHUB_REPOSITORY})" \
+            "https://crates.io/api/v1/crates/${CRATE}/${version}")"
+          case "$code" in
+            200)
+              echo "::notice::${CRATE} ${version} is already on crates.io; nothing to publish"
+              echo "skip=true" >> "$GITHUB_OUTPUT" ;;
+            404)
+              echo "skip=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::crates.io answered HTTP ${code} for ${CRATE} ${version}"
+              exit 1 ;;
+          esac
+      - name: Authenticate with crates.io (Trusted Publishing)
+        if: steps.published.outputs.skip == 'false'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish
+        if: steps.published.outputs.skip == 'false'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked -p "$CRATE"

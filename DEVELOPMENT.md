@@ -131,10 +131,8 @@ Versions increment strictly by `+0.0.1`. Before tagging, run
 `make versions`: it checks `Cargo.toml`, `Cargo.lock`, the `noyalib`
 pin, `CITATION.cff`, the `CHANGELOG.md` heading and every install
 snippet. Tags are signed (`git tag -s vX.Y.Z`); the key is in
-[`KEYS.asc`](KEYS.asc). Publishing to crates.io is manual today
-(`cargo publish` from the tagged commit); moving it to a tag-triggered
-workflow with Trusted Publishing is tracked in the changelog's next
-release.
+[`KEYS.asc`](KEYS.asc). Publishing to crates.io is done by
+`release.yml` through Trusted Publishing; no registry token is kept.
 
 ### Release automation
 
@@ -145,8 +143,9 @@ the crate, writes CycloneDX SBOMs (JSON and XML), builds and checks the
 WASI component, attests build provenance for every asset,
 and publishes the GitHub release with the Highlights from
 `docs/releases/vX.Y.Z.md`, the generated What's Changed list, the asset
-checksums and the Full Changelog line. Publishing to crates.io stays a
-manual `cargo publish` after the published release has been audited.
+checksums and the Full Changelog line. Its last job then publishes the
+crate to crates.io through Trusted Publishing (skipped if that version
+is already there).
 
 ### Devcontainer
 

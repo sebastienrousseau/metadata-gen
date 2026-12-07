@@ -6,19 +6,20 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Required for the Pages deployment to obtain its OIDC token.
+# Build rustdoc is the strict doc gate (a required status check); the
+# cloudflare job publishes docs.metadata-gen.com through the shared
+# pipelines docs.yml (main: production, other pushed branches: a
+# workers.dev preview, pull requests: build only).
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  # Keyed by ref: the Pages deployment must still serialise on `main`,
-  # but a pull request must not share a queue with it. A shared group
+  # Keyed by ref: the deployment must still serialise on `main`, but a
+  # pull request must not share a queue with it. A shared group
   # let unrelated runs cancel a pull request's `Build rustdoc`, and a
   # cancelled run never satisfies a required status check — so the
   # pull request could not be merged.
-  group: pages-${{ github.ref }}
+  group: docs-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -48,69 +49,20 @@ jobs:
         # toolchain file overrides the toolchain this job installs.
         run: cargo +nightly doc --no-deps --all-features
 
-      # crates.io serves index.html via metadata_gen/index.html; redirect / to it.
-      - name: Add root redirect
-        run: |
-          set -euo pipefail
-          cat > target/doc/index.html <<'EOF'
-          <!doctype html>
-          <meta charset="utf-8">
-          <title>metadata-gen documentation</title>
-          <meta http-equiv="refresh" content="0; url=metadata_gen/index.html">
-          <link rel="canonical" href="metadata_gen/index.html">
-          <p>If you are not redirected, <a href="metadata_gen/index.html">open the docs</a>.</p>
-          EOF
-
-      # Custom-domain support: keep the apex CNAME alongside the artifact.
-      - name: Write CNAME
-        run: echo "doc.metadata-gen.com" > target/doc/CNAME
-
-      - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: target/doc
-
-  deploy:
-    name: Deploy to GitHub Pages
-    if: github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-      # Courtesy probe, not a gate. actions/deploy-pages above is the
-      # authoritative signal that publishing succeeded; this only confirms
-      # the custom domain is serving the new content.
-      #
-      # It used to fail the job after 5 minutes of HTTP 403. That is what
-      # GitHub Pages returns while a custom domain's TLS certificate is
-      # still being provisioned, which routinely takes longer than five
-      # minutes and is outside this repository's control -- the docs were
-      # reachable shortly afterwards every time. Failing the deploy job on
-      # CDN warm-up made a green publish look broken.
-      #
-      # The window is now 10 minutes, and a timeout is a warning rather
-      # than a failure. A genuinely broken publish still shows up as a
-      # failed Deploy step.
-      - name: Smoke-check published URL
-        run: |
-          set -euo pipefail
-          URL="https://doc.metadata-gen.com/metadata_gen/"
-          for i in $(seq 1 20); do
-            code=$(curl -sS -o /dev/null -w "%{http_code}" "$URL" || true)
-            echo "  attempt $i: HTTP $code"
-            if [ "$code" = "200" ]; then
-              echo "✓ docs reachable at $URL"
-              exit 0
-            fi
-            sleep 30
-          done
-          echo "::warning::${URL} still returned HTTP ${code} after 10 minutes."
-          echo "Deployment itself succeeded; this is usually TLS provisioning"
-          echo "for the custom domain. Check the page manually if it persists."
+  cloudflare:
+    name: docs
+    # docs.yml's GitHub Pages job asks for pages and id-token write, and
+    # GitHub checks that at startup even though host: cloudflare skips
+    # the job.
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    with:
+      type: rust
+      redirect-crate: metadata_gen
+      host: cloudflare
+      domain: docs.metadata-gen.com
+    secrets: inherit

@@ -62,6 +62,5 @@ jobs:
       - run: cargo install --locked cargo-audit
       - run: cargo audit --deny warnings
 
-  # Docs are built and deployed by .github/workflows/docs.yml on push to main.
-  # The previous external `pipelines/docs.yml` reusable workflow wrote to a
-  # gh-pages branch; the new local workflow uses the Pages-from-Actions deploy.
+  # Docs are built (Build rustdoc, the strict gate) and published to
+  # docs.metadata-gen.com on Cloudflare Workers by .github/workflows/docs.yml.
