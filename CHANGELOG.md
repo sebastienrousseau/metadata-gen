@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **serde_json advisories.** `serde_json` 1.0.157 is now the minimum, so
+  RUSTSEC-2026-0649 (unvalidated `RawValue` from a `Map`) and
+  RUSTSEC-2026-0650 (stack overflow on deeply nested input) cannot
+  resolve. Every lockfile (root, `fuzz`, `wasi` and the HTTP handler
+  sample) moves from 1.0.151 or 1.0.154 to 1.0.157.
 - **Cloudflare Workers sample: patched minimatch, tar and ws.** The
   sample's `npm audit` turned red on `main` after 0.0.11 as new
   advisories landed: minimatch 11.0.6 (GHSA-cf2h-pxjq-68xw), tar
