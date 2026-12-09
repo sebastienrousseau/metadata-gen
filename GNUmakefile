@@ -25,6 +25,8 @@
 #   make mutants   — mutation testing with the 85% kill-rate gate
 #   make embedded  — no_std builds and object sizes on the embedded targets
 #   make versions  — every version-bearing file agrees with Cargo.toml
+#   make release-page — the release workflow's page steps against stubs
+#   make demo      — re-render the README demo (vhs) and its WebP
 #   make sbom      — CycloneDX software bill of materials (cargo-cyclonedx)
 #   make complexity — per-function complexity gate against the baseline
 #   make links     — link check every Markdown file (lychee)
@@ -171,12 +173,17 @@ sbom:
 wasi:
 	python3 -I wasi/check.py
 
-# Re-renders .github/demo.gif from .github/demo.tape (needs vhs). The
-# README links the GIF by commit SHA, so it resolves before the commit
-# reaches main; point it at the new commit after re-rendering.
+# Re-renders .github/demo.gif from .github/demo.tape (needs vhs, ttyd
+# and ffmpeg) and converts it to a lossless animated WebP in
+# target/demo.webp. The README serves that WebP from cloudcdn.pro
+# (metadata-gen/v1/images/demo.webp), so a new render is uploaded there.
+# The examples are built first, with the features `cargo run` uses, so
+# no compile output is recorded.
+DEMO_EXAMPLES := required_fields_example schema_org_example streaming_example
 demo:
-	cargo build --quiet --all-features --example mcp_server
+	cargo build --quiet $(addprefix --example ,$(DEMO_EXAMPLES))
 	vhs .github/demo.tape
+	ffmpeg -loglevel error -y -i .github/demo.gif -c:v libwebp_anim -lossless 1 -loop 0 target/demo.webp
 
 # Ceilings: cyclomatic <= 10, cognitive <= 15, Halstead difficulty <= 30,
 # <= 60 lines per function, <= 500 per file. The baseline may only shrink.

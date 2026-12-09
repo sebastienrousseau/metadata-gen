@@ -11,17 +11,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebastienrousseau/metadata-gen/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/metadata-gen/ci.yml?branch=main&style=for-the-badge&label=build" alt="Build" /></a>
-  <a href="https://crates.io/crates/metadata-gen"><img src="https://img.shields.io/crates/v/metadata-gen.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Registry" /></a>
-  <a href="https://docs.rs/metadata-gen"><img src="https://img.shields.io/badge/docs.rs-metadata--gen-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" /></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/metadata-gen"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/metadata-gen?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" /></a>
-  <a href="https://www.bestpractices.dev/projects/14536"><img src="https://img.shields.io/cii/level/14536?style=for-the-badge&label=OpenSSF%20Best%20Practices&logo=openssf" alt="OpenSSF Best Practices" /></a>
-  <a href="LICENSE-APACHE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" /></a>
-  <a href="docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.89.0-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.89.0" /></a>
+  <a href="https://github.com/sebastienrousseau/metadata-gen/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/metadata-gen/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://crates.io/crates/metadata-gen"><img src="https://img.shields.io/crates/v/metadata-gen.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Registry" height="28" /></a>
+  <a href="https://docs.rs/metadata-gen"><img src="https://img.shields.io/badge/docs.rs-metadata--gen-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/metadata-gen"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/metadata-gen?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/metadata-gen/blob/main/LICENSE-APACHE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/metadata-gen/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.89.0-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.89.0" height="28" /></a>
+  <a href="https://www.bestpractices.dev/projects/14536"><img src="https://img.shields.io/cii/level/14536?style=for-the-badge&label=OpenSSF%20Best%20Practices&logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/metadata-gen/840ff82875aa853f6e0cc9e852350c3f921c8891/.github/demo.gif" alt="A Markdown file's YAML front matter, then the flat metadata map metadata-gen extracts from it" width="100%" />
+  <img src="https://cloudcdn.pro/metadata-gen/v1/images/demo.webp" alt="metadata-gen examples running in a terminal: required fields accepted and rejected, Schema.org JSON-LD from front matter, and a 100,000-URL manifest streamed as events" width="100%" />
 </p>
 
 ---
@@ -31,21 +31,20 @@
 **Getting started**
 
 - [Install](#install): Cargo, source
-- [Requirements](#requirements): toolchain floor, platforms
+- [Requirements](#requirements): toolchain floor, platforms, embedded targets
 - [Quick Start](#quick-start): front matter to meta tags in ten lines
 
 **The metadata-gen ecosystem**
 
-- [The metadata-gen ecosystem](#the-metadata-gen-ecosystem): front-matter and content generation companion crates
+- [The metadata-gen ecosystem](#the-metadata-gen-ecosystem): `metadata-gen`, `frontmatter-gen`, `mdx-gen`, `sitemap-gen`, `rss-gen`, `staticdatagen`
 
 **Library reference**
 
 - [Capabilities at a glance](#capabilities-at-a-glance): the current surface by theme
-- [Ecosystem comparison](#ecosystem-comparison): how the crate compares with neighbouring crates
-- [Benchmarks](#benchmarks): measured numbers with the host stated
-- [Features](#features): module-level capability list
-- [Configuration](#configuration): core options
-- [Async](#async): Tokio, any `futures-io` runtime, and embedded readers
+- [Ecosystem comparison](#ecosystem-comparison): short matrix; full table at [`docs/COMPARISON.md`](docs/COMPARISON.md)
+- [Benchmarks](#benchmarks): headline numbers; full table at [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
+- [Features](#features): module-level capability list, async readers
+- [Configuration](#configuration): processing options, Cargo features
 - [Examples](#examples): runnable example index
 
 **Operational**
@@ -76,35 +75,15 @@ cargo add metadata-gen
 
 There is no CLI binary. `metadata-gen` is a library crate and ships no `[[bin]]`.
 
-### Build from source
+Every format and integration is a Cargo feature; to compile only what you parse (YAML alone, or a `no_std` build), see [Cargo features](#cargo-features).
+
+### From source
 
 ```bash
 git clone https://github.com/sebastienrousseau/metadata-gen.git
 cd metadata-gen
 make          # check + clippy + test
 ```
-
-### Cargo features
-
-Every format and integration is a feature, and all of them are on by default, so a default build offers everything 0.0.7 did. Turn off what you do not parse with `default-features = false`.
-
-| Feature | Default | Enables |
-| :--- | :--- | :--- |
-| `std` | yes | File helpers in `metadata_gen::io`, `std::io::Error` in `MetadataError`, `HashMap`-backed `MetadataMap` |
-| `yaml` | yes | `---` front matter (`noyalib`) |
-| `toml` | yes | `+++` front matter (`toml`) |
-| `json` | yes | JSON-object front matter (`serde_json`) |
-| `html` | yes | `extract_meta_tags` (`oxml`); implies `std` |
-| `tokio` | yes | `metadata_gen::tokio` and `async_extract_metadata_from_file`; implies `std` |
-| `futures-io` | no | `metadata_gen::futures_io`: read from any `futures_io::AsyncRead` (smol, async-std, `futures`); implies `std` |
-| `embedded-io-async` | no | `metadata_gen::embedded_io`: read from an `embedded_io_async::Read` (Embassy) into a caller buffer; works without `std` |
-
-```toml
-# YAML only, no standard library:
-metadata-gen = { version = "0.0.11", default-features = false, features = ["yaml"] }
-```
-
-A fence whose format is not compiled in is reported as `UnsupportedFormatError`, not as missing front matter.
 
 ---
 
@@ -170,16 +149,16 @@ assert_eq!(json.get("draft").unwrap(), "false");
 
 ## The metadata-gen ecosystem
 
-The family releases along the `0.0.x` line, with each repository owning a focused role in static site and content pipelines.
+The family releases along the `0.0.x` line, each repository owning one role in a static-site or content pipeline. `staticdatagen` depends on `metadata-gen` for its front matter and meta tags.
 
 | Component | Purpose | Use case |
 | :--- | :--- | :--- |
-| [`metadata-gen`](https://github.com/sebastienrousseau/metadata-gen) | Extract and process front matter in YAML, TOML, JSON; generate meta tags | Content pipelines, documentation, static site generators |
-| [`frontmatter-gen`](https://github.com/sebastienrousseau/frontmatter-gen) | Front-matter validation and schema generation | Build-time front-matter validation |
-| [`mdx-gen`](https://github.com/sebastienrousseau/mdx-gen) | MDX compiler and component renderer | Embedded interactive components in Markdown |
-| [`sitemap-gen`](https://github.com/sebastienrousseau/sitemap-gen) | XML sitemap generator conforming to sitemaps.org | Search engine index generation |
-| [`rssgen`](https://github.com/sebastienrousseau/rssgen) | RSS, Atom, and JSON feed generator | Content syndication feeds |
-| [`staticdatagen`](https://github.com/sebastienrousseau/staticdatagen) | Static data engine for template processing | Template data hydration |
+| [`metadata-gen`](https://github.com/sebastienrousseau/metadata-gen) | Extract YAML, TOML and JSON front matter into flat or typed metadata; generate and extract HTML meta tags | Content pipelines, documentation, static site generators |
+| [`frontmatter-gen`](https://github.com/sebastienrousseau/frontmatter-gen) | Extract, validate and convert front matter, with a CLI (`fmg`) | Build-time front-matter checks and format conversion |
+| [`mdx-gen`](https://github.com/sebastienrousseau/mdx-gen) | AST-first Markdown to HTML, with custom blocks, syntax highlighting and a sanitiser | Rendering Markdown bodies |
+| [`sitemap-gen`](https://github.com/sebastienrousseau/sitemap-gen) | XML sitemap generation | Search engine index generation |
+| [`rss-gen`](https://github.com/sebastienrousseau/rssgen) | RSS 2.0 and Atom 1.0 generation, parsing and validation | Content syndication feeds |
+| [`staticdatagen`](https://github.com/sebastienrousseau/staticdatagen) | Static-site compilation: Markdown to HTML, feeds, sitemaps, structured data | End-to-end site builds |
 
 ---
 
@@ -194,7 +173,7 @@ The family releases along the `0.0.x` line, with each repository owning a focuse
 | Meta tag generation | Open Graph, Twitter, Apple, Microsoft, and primary tags | Stable |
 | Meta tag extraction | Single streaming pass over HTML documents with `oxml` | Stable |
 | Utilities | Single-pass HTML entity escaping and async file loading | Stable |
-| WASI 0.2 component | `extract`, `extract-meta-tags`, `escape-html` over a WIT interface (`wasi/`) | New in 0.0.10 |
+| WASI 0.2 component | `extract`, `extract-meta-tags`, `escape-html` over a WIT interface (`wasi/`) | Since 0.0.10 |
 | Agent tools | MCP server example over stdio (`examples/mcp_server.rs`) | Example |
 
 ---
@@ -216,24 +195,23 @@ The matrix reflects each crate's published source at the time of this release ("
 
 ## Benchmarks
 
-Measured with Criterion on a GitHub-hosted `ubuntu-latest` runner (Ubuntu 26.04, x86_64), rustc 1.100.0, single thread, on 2026-11-23 ([Bench run 45157730562](https://github.com/sebastienrousseau/metadata-gen/actions/runs/45157730562), its `criterion` artifact). Mean of the samples from each benchmark's `estimates.json`. Shared CI runners are noisy, so read these as orders of magnitude; run `cargo bench` to measure on your own hardware.
+Measured with `cargo bench` (Criterion, single thread, the `bench` profile with fat LTO) on 2026-12-09 at commit `0bd867b`, whose source is identical to the 0.0.11 release: an AMD Ryzen AI 9 HX 370 laptop with the `performance` governor, CachyOS Linux (kernel 7.3.6), rustc 1.99.1. Each result is Criterion's mean. It is one run on one machine, so treat differences under about 5 % as noise and run `cargo bench` on your own hardware. No other crate was measured.
 
 | Scenario | Result | Environment |
 | :--- | ---: | :--- |
-| `extract_metadata` (1 KiB YAML block) | 19.4 µs (49.5 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `extract_metadata` (32 KiB YAML block) | 588 µs (53.1 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `extract_metadata` (1 KiB header, 10 MiB document) | 20.2 µs | ubuntu-latest, rustc 1.100.0 |
-| `extract_meta_tags` (1 KiB) | 21.4 µs (43.3 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `extract_meta_tags` (1 MiB) | 23.9 ms (41.9 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `escape_html` (10 KiB) | 17.0 µs (554 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `escape_html` (10 MiB) | 18.6 ms (519 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `unescape_html` (10 KiB) | 22.8 µs (873 MiB/s) | ubuntu-latest, rustc 1.100.0 |
-| `extract_and_prepare_metadata` (292 B) | 4.95 µs | ubuntu-latest, rustc 1.100.0 |
-| Sustained `extract_metadata` (1 KiB post) | 38,400 per second | ubuntu-latest, rustc 1.100.0 |
+| `extract_metadata` (1 KiB YAML header, 1 KiB document) | 23.7 µs | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `extract_metadata` (1 KiB YAML header, 10 MiB document) | 24.9 µs | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `extract_metadata` (32 KiB YAML block) | 697 µs (44.8 MiB/s) | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `extract_and_prepare_metadata` (292 B post) | 4.17 µs | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `extract_meta_tags` (1 KiB HTML) | 25.4 µs (36.5 MiB/s) | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `extract_meta_tags` (1 MiB HTML) | 27.1 ms (36.9 MiB/s) | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `escape_html` (10 MiB) | 12.1 ms (796 MiB/s) | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| `unescape_html` (10 MiB) | 18.7 ms (1.06 GiB/s) | Ryzen AI 9 HX 370, rustc 1.99.1 |
+| Sustained `extract_metadata` (1 KiB post) | 30,787 per second | Ryzen AI 9 HX 370, rustc 1.99.1 |
 
-The 10 MiB `extract_metadata` row costs the same as the 1 KiB one: extraction reads the front matter, not the body.
+The 10 MiB `extract_metadata` row costs the same as the 1 KiB one: extraction reads the front matter, not the body. CI gates instruction counts rather than timings, because shared runners are too noisy to time.
 
-Reproduce with `cargo bench --all-features`; the harnesses live in [`benches/`](benches/).
+See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results; the harnesses live in [`benches/`](benches/).
 
 ---
 
@@ -255,42 +233,7 @@ Reproduce with `cargo bench --all-features`; the harnesses live in [`benches/`](
 - **WASI 0.2 component**: `wasi/` builds the crate for `wasm32-wasip2` with the WIT interface in `wit/metadata-gen.wit`; CI checks it returns what the native crate returns. [`docs/deploy/`](docs/deploy/README.md) runs it on Cloudflare Workers, Spin and wasmCloud.
 - **HTML escaping and file utilities**: single-pass, single-allocation `escape_html` and `unescape_html`, readers and files in `metadata_gen::io`, Tokio-backed helpers in `metadata_gen::tokio`, and runtime-agnostic async readers in `metadata_gen::futures_io` (smol, async-std) and `metadata_gen::embedded_io` (Embassy).
 
----
-
-## Configuration
-
-`process_metadata` uses a default policy: `title` and `date` are required, and `slug` is derived from `title`. `process_metadata_with` accepts caller-configured `ProcessOptions`:
-
-```rust
-use metadata_gen::{process_metadata_with, Metadata, ProcessOptions};
-use std::collections::HashMap;
-
-let options = ProcessOptions::default()
-    .required_fields(["title", "author"])
-    .derive_slug(false);
-
-let mut map = HashMap::new();
-map.insert("title".to_string(), "Hello".to_string());
-map.insert("author".to_string(), "Ada".to_string());
-
-let processed = process_metadata_with(&Metadata::new(map), &options).unwrap();
-assert!(!processed.contains_key("slug"));
-```
-
-| Option | Default | Effect |
-| :--- | :--- | :--- |
-| `required_fields` | `["title", "date"]` | Missing field returns `MissingFieldError` naming it |
-| `derive_slug` | `true` | Derives `slug` from `title` when absent |
-| `date_order` | `DateOrder::DayFirst` | How a slash-separated date such as `01/02/2024` is read |
-| `optional_fields` | `[]` | Known but not required; `unknown_fields` lists keys outside both lists |
-
-The same options read fluently as a processor: `MetadataProcessor::new().require("author").optional("description").process(&metadata)`.
-
-`ProcessOptions` is `#[non_exhaustive]`, so options can be added without breaking releases.
-
----
-
-## Async
+### Async readers
 
 Every synchronous entry point works without a runtime. Three optional modules read from an async source instead; each reads to the end, then gives what `extract_and_prepare_metadata` gives for the same text.
 
@@ -330,6 +273,61 @@ assert_eq!(metadata["title"], "smol");
 ```
 
 A Tokio reader goes into the same function through `tokio_util::compat` (`file.compat()`). On a device, `metadata_gen::embedded_io::extract_from_reader(reader, &mut buffer)` (`default-features = false, features = ["yaml", "embedded-io-async"]`) reads into `buffer` and allocates nothing for the input. `examples/tokio_example.rs`, `examples/futures_io_example.rs` and `examples/embedded_io_example.rs` run each path.
+
+---
+
+## Configuration
+
+`process_metadata` uses a default policy: `title` and `date` are required, and `slug` is derived from `title`. `process_metadata_with` accepts caller-configured `ProcessOptions`:
+
+```rust
+use metadata_gen::{process_metadata_with, Metadata, ProcessOptions};
+use std::collections::HashMap;
+
+let options = ProcessOptions::default()
+    .required_fields(["title", "author"])
+    .derive_slug(false);
+
+let mut map = HashMap::new();
+map.insert("title".to_string(), "Hello".to_string());
+map.insert("author".to_string(), "Ada".to_string());
+
+let processed = process_metadata_with(&Metadata::new(map), &options).unwrap();
+assert!(!processed.contains_key("slug"));
+```
+
+| Option | Default | Effect |
+| :--- | :--- | :--- |
+| `required_fields` | `["title", "date"]` | Missing field returns `MissingFieldError` naming it |
+| `derive_slug` | `true` | Derives `slug` from `title` when absent |
+| `date_order` | `DateOrder::DayFirst` | How a slash-separated date such as `01/02/2024` is read |
+| `optional_fields` | `[]` | Known but not required; `unknown_fields` lists keys outside both lists |
+
+The same options read fluently as a processor: `MetadataProcessor::new().require("author").optional("description").process(&metadata)`.
+
+`ProcessOptions` is `#[non_exhaustive]`, so options can be added without breaking releases.
+
+### Cargo features
+
+Every format and integration is a feature. The default set (`std`, `yaml`, `toml`, `json`, `html`, `tokio`) offers everything 0.0.7 did; turn off what you do not parse with `default-features = false`, and opt in to the two async-reader features you need.
+
+| Feature | Default | Enables |
+| :--- | :--- | :--- |
+| `std` | yes | File helpers in `metadata_gen::io`, `std::io::Error` in `MetadataError`, `HashMap`-backed `MetadataMap` |
+| `yaml` | yes | `---` front matter (`noyalib`) |
+| `toml` | yes | `+++` front matter (`toml`) |
+| `json` | yes | JSON-object front matter (`serde_json`) |
+| `html` | yes | `extract_meta_tags` (`oxml`); implies `std` |
+| `tokio` | yes | `metadata_gen::tokio` and `async_extract_metadata_from_file`; implies `std` |
+| `futures-io` | no | `metadata_gen::futures_io`: read from any `futures_io::AsyncRead` (smol, async-std, `futures`); implies `std` |
+| `embedded-io-async` | no | `metadata_gen::embedded_io`: read from an `embedded_io_async::Read` (Embassy) into a caller buffer; works without `std` |
+
+```toml
+# YAML only, no standard library:
+metadata-gen = { version = "0.0.11", default-features = false, features = ["yaml"] }
+```
+
+A fence whose format is not compiled in is reported as `UnsupportedFormatError`, not as missing front matter.
 
 ---
 
@@ -385,6 +383,7 @@ make fuzz         # build every target, replay corpus and regressions
 make examples     # run every example
 make bench-smoke  # compile and run each bench once
 make versions     # every version-bearing file agrees
+make release-page # the release workflow's page steps, against stubs
 make complexity   # per-function complexity ceilings
 make links        # every Markdown link resolves
 make msrv         # builds on the declared minimum Rust
@@ -394,6 +393,7 @@ make distcheck    # package and verify the archive
 make deny / vet / audit   # supply chain
 make sbom         # the release SBOM lists the whole default build
 make wasi         # WASI component: validate, size, native parity
+make demo         # re-render .github/demo.gif with VHS
 ```
 
 [`DEVELOPMENT.md`](DEVELOPMENT.md) maps each CI job to its local equivalent and explains reproduction steps. [`docs/MIGRATION.md`](docs/MIGRATION.md) lists what changes for consumers between releases.
@@ -402,20 +402,29 @@ make wasi         # WASI component: validate, size, native parity
 
 ## Security
 
-**Reporting:** never open a public issue for a vulnerability. See [`SECURITY.md`](SECURITY.md) for disclosure instructions.
+**Reporting:** never open a public issue for a vulnerability. Report it privately through [GitHub private vulnerability reporting](https://github.com/sebastienrousseau/metadata-gen/security/advisories/new); [`SECURITY.md`](SECURITY.md) has the disclosure policy and supported versions.
+
+**Architecture.** Memory safety and resource limits:
 
 - `#![forbid(unsafe_code)]` proves the absence of unsafe code ([ADR-0001](docs/adr/0001-zero-unsafe-policy.md)).
 - No C dependencies, no FFI, no network I/O, no environment reads.
 - Meta-tag attribute values are escaped on generation, preventing markup injection.
-- Supply chain checked by `cargo-audit`, `cargo-deny` and `cargo-vet` (imported audit sets, an exemption count that may only shrink); releases attach CycloneDX SBOMs with build-provenance attestations. [`docs/SUPPLY-CHAIN.md`](docs/SUPPLY-CHAIN.md) explains each and how to verify a download.
+- Supply chain checked by `cargo-audit`, `cargo-deny` and `cargo-vet` (imported audit sets, an exemption count that may only shrink); each release attaches the crate as crates.io serves it (checked against the registry's checksum), CycloneDX SBOMs, a `.sha256` file, and a build-provenance attestation with its Sigstore bundle. [`docs/SUPPLY-CHAIN.md`](docs/SUPPLY-CHAIN.md) explains each and how to verify a download.
 - Front matter is parsed under `ParseLimits` (block size and depth), with the YAML parser's strict resource budgets on every path, the typed one included.
 - The first-party dependencies `noyalib` and `oxml` share this crate's maintainer and are pinned exactly ([ADR-0004](docs/adr/0004-first-party-exact-pins.md)); that shared authorship is disclosed in [`docs/SUPPLY-CHAIN.md`](docs/SUPPLY-CHAIN.md) so you can weigh it.
+
+**Verification.** What runs beyond the unit tests:
+
 - Property-based testing via Proptest: YAML, TOML and JSON round trips at 10 000 cases each and the ASCII escape involution at 100 000 per CI run, with the seed printed for replay.
 - Concurrency testing scaffold via Loom (`tests/loom_smoke.rs`, `MAX_PREEMPTIONS` in `tests/loom/mod.rs`) for thread schedule exploration.
 - Kani proofs ([`tests/kani/escape_html.rs`](tests/kani/escape_html.rs)) on every push that `escape_html` never panics on any one-char string and that `unescape_html(escape_html(s)) == s` for every one-char ASCII string, and enumeration ([`tests/test_escape_exhaustive.rs`](tests/test_escape_exhaustive.rs)) over every Unicode char and every ASCII string of up to three chars that escaping leaves no raw markup and `unescape_html` inverts it.
 - Miri on the unit tests per push, and on every test target with `-Zmiri-strict-provenance` nightly.
 - Mutation testing via `cargo-mutants` (`.cargo/mutants.toml`), gated at an 85 % kill rate on each pull request's changed lines and nightly on the whole crate.
-- Three fuzz targets replaying seed and regression corpora per push and fuzzed by [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) (`.clusterfuzzlite/`): ten minutes in total on each pull request, and ten minutes each nightly on `main`, with the corpus carried between runs.
+
+**Fuzzing.**
+
+- Three fuzz targets (`fuzz_extract_metadata`, `fuzz_extract_meta_tags`, `fuzz_html_escape`) replay their seed and regression corpora on every push, and [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) (`.clusterfuzzlite/`) fuzzes them for ten minutes in total on each pull request and ten minutes each nightly on `main`, with the corpus carried between runs. A crash fails the run with its input attached.
+- OSS-Fuzz: not enrolled. OSS-Fuzz declined the project ([google/oss-fuzz#16656](https://github.com/google/oss-fuzz/pull/16656)), as it takes projects that already have a wide user base, so fuzzing runs on ClusterFuzzLite in this repository's own Actions.
 - To fuzz locally, install nightly Rust and `cargo install --locked cargo-fuzz`, then run a target from the repository root (`-max_total_time` is in seconds; new corpus entries land in `fuzz/corpus/<target>/`):
 
   ```bash
@@ -426,14 +435,21 @@ make wasi         # WASI component: validate, size, native parity
 
   `make fuzz` builds every target and replays the committed corpus and regressions once, as CI does per push.
 
+Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
+
 ---
 
 ## Documentation
 
-The canonical entry points across the repository family:
+The four entry points every repository in the family carries:
 
-- **[API reference](https://docs.rs/metadata-gen)**: rustdoc on docs.rs
+- **User manual**: this README, the [FAQ](docs/FAQ.md) and the [whitepapers](docs/whitepapers/README.md). There is no separate manual site; [metadata-gen.com](https://metadata-gen.com/) serves the API reference.
+- **[API reference](https://docs.rs/metadata-gen)**: rustdoc on docs.rs, also at [docs.metadata-gen.com](https://docs.metadata-gen.com/metadata_gen/)
 - **[Developer docs](DEVELOPMENT.md)**: toolchain, task map, reproducing CI gates
+- **[Ecosystem map](#the-metadata-gen-ecosystem)**: the companion crates and what each one is for
+
+More reference:
+
 - **[Architecture](docs/ARCHITECTURE.md)**: module map, pipeline, design decisions
 - **[Engineering policies](docs/POLICIES.md)**: MSRV, SemVer, security, concurrency
 - **[Decision records](docs/adr/README.md)**: irreversible architectural decisions
@@ -472,11 +488,11 @@ Deprecations live for at least two releases with a `#[deprecated]` attribute nam
 
 ### Minimum-toolchain discipline
 
-The floor is **Rust 1.89.0**, declared as `rust-version` in `Cargo.toml`. Raising it is a breaking change and occurs only on releases with rationale documented in the changelog. See [`docs/POLICIES.md`](docs/POLICIES.md) for the complete policy.
+The floor is **Rust 1.89.0**, declared as `rust-version` in `Cargo.toml` and built on exactly that toolchain by the `MSRV` CI job. It is raised only when the toolchain the crate is built and tested at moves (a dependency raising its floor) or to keep one floor across the maintainer's Rust crates, never speculatively. A raise ships as the next `0.0.x` release, where every release may break, and its reason is recorded under an explicit heading in [`CHANGELOG.md`](CHANGELOG.md). No Linux distribution toolchain is promised. See [`docs/POLICIES.md`](docs/POLICIES.md) for the complete policy.
 
 ### Version-bearing files
 
-Checked against the manifest by `scripts/verify-release-versions.sh` before a tag exists, ensuring install snippets and metadata stay synchronised.
+Checked against the manifest by `scripts/verify-release-versions.sh` (`make versions`) on every push and again before a tag exists, so the install snippets, the MSRV statements and the release metadata cannot drift from `Cargo.toml`.
 
 ---
 
