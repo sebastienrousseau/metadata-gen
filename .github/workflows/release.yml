@@ -1,18 +1,24 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 #
 # Tag-driven release. Pushing a signed, annotated `vX.Y.Z` tag that passed
-# scripts/release-preflight.sh locally produces the GitHub release:
-# the packaged crate, CycloneDX SBOMs (JSON and XML), the WASI 0.2
-# component, build provenance for every asset, and
-# release notes in the repository-standard shape (hand-written Highlights
-# from docs/releases/vX.Y.Z.md, generated What's Changed, checksums,
-# Full Changelog).
+# scripts/release-preflight.sh locally:
 #
-# Once the GitHub release is published, the `publish` job uploads the
-# crate to crates.io through Trusted Publishing: the job's GitHub OIDC
-# identity is exchanged for a short-lived token, so no registry token is
-# stored. A version already on crates.io is skipped, so a re-run is
-# harmless.
+# 1. `verify` re-checks the tag, every version-bearing file and the tests;
+# 2. `publish` uploads the crate to crates.io through Trusted Publishing:
+#    the job's GitHub OIDC identity is exchanged for a short-lived token,
+#    so no registry token is stored. A version already on crates.io is
+#    skipped, so a re-run is harmless. It then waits until crates.io
+#    serves the version;
+# 3. `release-page` builds the GitHub release in the shape every
+#    repository in the family uses (the reference is passmcp v0.0.5):
+#    the crate as crates.io serves it, checked against the registry's
+#    checksum and the tagged commit; CycloneDX SBOMs (JSON and XML); the
+#    WASI 0.2 component; a `.sha256` file; build provenance for every
+#    asset, attached as its Sigstore bundle and in-toto envelope; and a
+#    page of hand-written Highlights from docs/releases/vX.Y.Z.md, the
+#    generated What's Changed, the SHA-256 of every asset and the Full
+#    Changelog line. scripts/test-release-page.py runs these steps
+#    against stubs on every push.
 
 name: Release
 
@@ -58,101 +64,9 @@ jobs:
       - run: ./scripts/verify-release-versions.sh
       - run: cargo test --all-features --locked
 
-  release:
-    name: package, attest, publish release
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
-        with:
-          toolchain: stable
-          targets: wasm32-wasip2
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
-      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
-        with:
-          tool: cargo-cyclonedx@0.5.9
-      - uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.8, installs wasmtime and wasm-tools
-        with:
-          tool: wasmtime@50.0.2,wasm-tools@1.261.0
-      - name: Package the crate and generate the SBOM
-        run: |
-          set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
-          mkdir -p dist
-          cargo package --locked
-          cp "target/package/metadata-gen-${version}.crate" dist/
-          # The default feature set: what `cargo add metadata-gen` gives.
-          # CycloneDX JSON and XML, so a consumer can ingest either.
-          for fmt in json xml; do
-            cargo cyclonedx --spec-version 1.5 --format "${fmt}" --override-filename "metadata-gen-${version}.cdx"
-            mv "metadata-gen-${version}.cdx.${fmt}" dist/
-          done
-      - name: Build and check the WASI 0.2 component
-        run: |
-          set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
-          # Same gate as the quality workflow: validate, size budget,
-          # and component output equal to native output (ADR-0009).
-          python3 -I wasi/check.py
-          cp wasi/target/wasm32-wasip2/release/metadata_gen_component.wasm \
-            "dist/metadata-gen-${version}.wasm"
-          (cd dist && sha256sum -- * > ../SHA256SUMS)
-          cat SHA256SUMS
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: dist/*
-      - name: Compose release notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          prev="$(git describe --tags --abbrev=0 "${tag}^" 2>/dev/null || true)"
-          args=(-f "tag_name=${tag}")
-          [ -n "${prev}" ] && args+=(-f "previous_tag_name=${prev}")
-          generated="$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" "${args[@]}" --jq .body)"
-          full="$(printf '%s\n' "${generated}" | grep '^\*\*Full Changelog\*\*' || true)"
-          [ -n "${full}" ] || full="**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${tag}"
-          {
-            sed -n '/^## Highlights/,$p' "docs/releases/${tag}.md"
-            echo
-            printf '%s\n' "${generated}" | grep -v '^\*\*Full Changelog\*\*'
-            echo
-            echo '## Checksums'
-            echo
-            echo 'SHA-256 of every asset attached to this release:'
-            echo
-            echo '```text'
-            cat SHA256SUMS
-            echo '```'
-            echo
-            printf '%s\n' "${full}"
-          } > release-notes.md
-          cat release-notes.md
-      - name: Publish the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          gh release create "${tag}" \
-            --verify-tag \
-            --title "metadata-gen ${tag#v}" \
-            --notes-file release-notes.md \
-            dist/*
-
   publish:
     name: publish to crates.io
-    needs: release
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -196,3 +110,143 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: cargo publish --locked -p "$CRATE"
+      # crates.io indexes asynchronously; the release page downloads the
+      # archive crates.io serves, so it waits until there is one.
+      - name: Confirm it is on crates.io
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null --connect-timeout 10 --max-time 20 \
+              -H "User-Agent: ${CRATE} release workflow (https://github.com/${GITHUB_REPOSITORY})" \
+              "https://crates.io/api/v1/crates/${CRATE}/${version}"; then
+              echo "${CRATE} ${version} is live"; exit 0
+            fi
+            echo "not indexed yet ($i/30)"; sleep 10
+          done
+          echo "::error::${CRATE} ${version} did not appear after 30 checks"
+          exit 1
+
+  release-page:
+    name: GitHub release with checksums, SBOM and provenance
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      CRATE: metadata-gen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: wasm32-wasip2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
+        with:
+          tool: cargo-cyclonedx@0.5.9
+      - uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.8, installs wasmtime and wasm-tools
+        with:
+          tool: wasmtime@50.0.2,wasm-tools@1.261.0
+      # The archive attached is the one crates.io serves, not a local
+      # repackage: its SHA-256 must equal the registry's checksum, and
+      # its .cargo_vcs_info.json must name the tagged commit, clean.
+      - name: Package, SBOM and checksums
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          ua="User-Agent: ${CRATE} release workflow (https://github.com/${GITHUB_REPOSITORY})"
+          mkdir -p dist
+          archive="${CRATE}-${v}.crate"
+          curl --fail --silent --show-error --location --proto '=https' -H "$ua" \
+            "https://static.crates.io/crates/${CRATE}/${archive}" --output "dist/${archive}"
+          expected="$(curl --fail --silent --show-error --proto '=https' -H "$ua" \
+            "https://crates.io/api/v1/crates/${CRATE}/${v}" \
+            | jq -er --arg c "$CRATE" --arg v "$v" '.version | select(.crate == $c and .num == $v) | .checksum | select(test("^[0-9a-f]{64}$"))')"
+          (cd dist && printf '%s  %s\n' "$expected" "$archive" | sha256sum --check --strict)
+          tar -xzOf "dist/${archive}" "${CRATE}-${v}/.cargo_vcs_info.json" \
+            | jq -e --arg sha "$GITHUB_SHA" '.git.sha1 == $sha and .git.dirty != true'
+          # The default feature set: what `cargo add metadata-gen` gives.
+          # CycloneDX JSON and XML, so a consumer can ingest either.
+          for fmt in json xml; do
+            cargo cyclonedx --spec-version 1.5 --format "${fmt}" --override-filename "${CRATE}-${v}.cdx"
+            mv "${CRATE}-${v}.cdx.${fmt}" dist/
+          done
+      - name: Build and check the WASI 0.2 component
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          # Same gate as the quality workflow: validate, size budget,
+          # and component output equal to native output (ADR-0009).
+          python3 -I wasi/check.py
+          cp wasi/target/wasm32-wasip2/release/metadata_gen_component.wasm \
+            "dist/${CRATE}-${v}.wasm"
+      - name: Checksum file
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          (cd dist && sha256sum -- "${CRATE}-${v}".* > "${CRATE}-${v}.sha256")
+          cat "dist/${CRATE}-${v}.sha256"
+
+      # SLSA provenance for every asset: who built it, from which
+      # commit, with which workflow. Verifiable with `gh attestation
+      # verify <file> --repo sebastienrousseau/metadata-gen`.
+      - id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+
+      # The same attestation as release assets, so it can be checked
+      # without the GitHub API: the Sigstore bundle (`gh attestation
+      # verify <file> --bundle metadata-gen-<version>.sigstore.json
+      # --repo sebastienrousseau/metadata-gen`) and its in-toto DSSE
+      # envelope, which OpenSSF Scorecard's Signed-Releases check reads
+      # as provenance.
+      - name: Attach the provenance
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          cp "$BUNDLE" "dist/${CRATE}-${v}.sigstore.json"
+          jq -ce .dsseEnvelope "$BUNDLE" > "dist/${CRATE}-${v}.intoto.jsonl"
+
+      # The page: hand-written highlights from docs/releases, the
+      # generated pull-request list, and the checksums block, in the
+      # format every repository in the family uses.
+      - name: Compose the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          # The nearest tag behind this one, so a re-run after a later
+          # release still compares against the right base.
+          prev="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^")"
+          {
+            awk '/^## Highlights/{printing=1} printing && /^## / && !/^## Highlights/{exit} printing{print}' "$notes"
+            echo
+            gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="${GITHUB_REF_NAME}" -f previous_tag_name="${prev}" \
+              --jq .body | sed -n '/^## What.s Changed/,$p' | sed '/^\*\*Full Changelog/d'
+            echo
+            echo '## Checksums'
+            echo
+            echo 'SHA-256 of every asset attached to this release:'
+            echo
+            echo '```text'
+            (cd dist && sha256sum -- *)
+            echo '```'
+            echo
+            echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_REF_NAME}"
+          } | cat -s > body.md
+          cat body.md
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "${CRATE} ${v}" --notes-file body.md --verify-tag

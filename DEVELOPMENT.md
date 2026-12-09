@@ -138,14 +138,19 @@ snippet. Tags are signed (`git tag -s vX.Y.Z`); the key is in
 
 A release is a signed, annotated tag `vX.Y.Z` whose subject line is
 `metadata-gen vX.Y.Z`, pushed only after `make preflight TAG=vX.Y.Z`
-passes. `release.yml` then verifies the tag and versions again, packages
-the crate, writes CycloneDX SBOMs (JSON and XML), builds and checks the
-WASI component, attests build provenance for every asset,
-and publishes the GitHub release with the Highlights from
-`docs/releases/vX.Y.Z.md`, the generated What's Changed list, the asset
-checksums and the Full Changelog line. Its last job then publishes the
-crate to crates.io through Trusted Publishing (skipped if that version
-is already there).
+passes. `release.yml` then verifies the tag and versions again and
+publishes the crate to crates.io through Trusted Publishing (skipped if
+that version is already there), waiting until crates.io serves it. Its
+last job builds the GitHub release in the family's reference shape: it
+downloads the crate crates.io serves and refuses it unless its SHA-256
+equals the registry's checksum and its `.cargo_vcs_info.json` names the
+tagged commit, writes CycloneDX SBOMs (JSON and XML), builds and checks
+the WASI component, writes `metadata-gen-X.Y.Z.sha256`, attests build
+provenance for every asset and attaches the Sigstore bundle and in-toto
+envelope, then publishes the page: the Highlights from
+`docs/releases/vX.Y.Z.md`, the generated What's Changed list, the
+SHA-256 of every asset and the Full Changelog line.
+`make release-page` runs those steps against stubs, as CI does.
 
 ### Devcontainer
 

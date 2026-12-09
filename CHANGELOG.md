@@ -27,10 +27,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### CI
 
 - **crates.io publishing through Trusted Publishing.** `release.yml`
-  gains a `publish` job that runs after the GitHub release is
-  published and uploads the crate with a short-lived token from
-  `rust-lang/crates-io-auth-action`, so no registry token is stored or
-  used from a laptop. A version already on crates.io is skipped.
+  gains a `publish` job that uploads the crate with a short-lived token
+  from `rust-lang/crates-io-auth-action`, so no registry token is
+  stored or used from a laptop. A version already on crates.io is
+  skipped.
+- **The release page follows the family's reference release.** The
+  GitHub release is now built after the crates.io publish, by a
+  `release-page` job modelled on oxml's: it attaches the `.crate`
+  crates.io serves, refused unless its SHA-256 equals the registry's
+  checksum and its `.cargo_vcs_info.json` names the tagged commit; the
+  CycloneDX SBOMs and the WASI component as before; a new
+  `metadata-gen-X.Y.Z.sha256`; and the build-provenance attestation as
+  a Sigstore bundle (`.sigstore.json`) and in-toto envelope
+  (`.intoto.jsonl`). The page keeps Highlights, What's Changed,
+  Checksums (now of every asset) and Full Changelog, and only the
+  Highlights section of `docs/releases/vX.Y.Z.md` reaches it.
+  `scripts/test-release-page.py` (`make release-page`) runs those steps
+  against stubs in the `versions, examples, benches` CI job.
+
+### Documentation
+
+- **README in the family template's order.** Badges at the template's
+  height, the terminal demo served from cloudcdn.pro as WebP and
+  re-rendered from the crate's own examples (`.github/demo.tape`,
+  `make demo`), the Async section folded into Features and the Cargo
+  feature table into Configuration, the four standard documentation
+  links, the OSS-Fuzz status, and the MSRV raise policy. The ecosystem
+  table now describes each companion crate as its repository does.
+- **Benchmarks re-measured** with `cargo bench` on a stated machine;
+  the full table and method are in the new `docs/BENCHMARKS.md`.
+- **`docs/COMPARISON.md` re-checked** against the same crate versions
+  on 2026-12-09, and notes which `gray_matter` formats are behind a
+  feature.
 
 ### Security
 

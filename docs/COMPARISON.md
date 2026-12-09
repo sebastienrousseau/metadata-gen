@@ -2,16 +2,17 @@
 
 # Comparison with other front-matter crates
 
-Checked on 2026-11-23 against the latest stable release of each crate
-on crates.io, by reading its published source. A cell describes the
+Checked on 2026-12-09 against the latest release of each crate on
+crates.io (unchanged since the first check on 2026-11-23), by reading
+its published source. A cell describes the
 crate's API surface, not its quality or speed; no benchmark across
 crates has been run.
 
-| Capability | `metadata-gen` 0.0.10 | `gray_matter` 0.3.2 | `yaml-front-matter` 0.1.0 | `matter` 0.1.0-alpha4 |
+| Capability | `metadata-gen` 0.0.11 | `gray_matter` 0.3.2 | `yaml-front-matter` 0.1.0 | `matter` 0.1.0-alpha4 |
 | :--- | :---: | :---: | :---: | :---: |
-| YAML front matter parsed | Yes (`noyalib`) | Yes (`yaml-rust2`) | Yes (`serde_yaml` 0.8) | Split only |
+| YAML front matter parsed | Yes (`noyalib`) | Yes (`yaml-rust2`, default feature `yaml`) | Yes (`serde_yaml` 0.8) | Split only |
 | TOML front matter parsed | Yes (`toml`) | Yes (feature `toml`) | No | Split only |
-| JSON front matter parsed | Yes (`serde_json`) | Yes (`serde_json`) | No | No |
+| JSON front matter parsed | Yes (`serde_json`) | Yes (`serde_json`, feature `json`) | No | No |
 | Typed extraction (`serde::Deserialize`) | Yes | Yes | Yes | No |
 | Body returned | Yes | Yes | Yes | Yes |
 | Flat dotted-key map | Yes | No | No | No |
