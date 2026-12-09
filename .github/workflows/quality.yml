@@ -226,6 +226,9 @@ jobs:
       # Every version-bearing file must agree with Cargo.toml before a
       # tag exists, not after the release workflow rejects the tag.
       - run: ./scripts/verify-release-versions.sh
+      # The release page's steps, run against stubs: a workflow change
+      # that would break the page fails here, not on release day.
+      - run: python3 -I scripts/test-release-page.py
       # Docs that run: an example that stops working fails the build.
       - run: make examples
       # Benches stay compiling and runnable; no measurement is asserted.

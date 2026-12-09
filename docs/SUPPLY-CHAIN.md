@@ -84,20 +84,32 @@ When a dependency change makes `cargo vet` fail:
 
 Every tagged release attaches:
 
-- `metadata-gen-<version>.crate`, the packaged crate;
+- `metadata-gen-<version>.crate`, the archive crates.io serves; the
+  workflow refuses it unless its SHA-256 equals the registry's
+  checksum and its `.cargo_vcs_info.json` names the tagged commit;
 - `metadata-gen-<version>.cdx.json` and `.cdx.xml`, CycloneDX 1.5
   SBOMs of the default feature set, each component with its
   `pkg:cargo` purl;
 - `metadata-gen-<version>.wasm`, the WASI 0.2 component
   ([`wasi/README.md`](../wasi/README.md));
-- a SHA-256 list in the release notes.
+- `metadata-gen-<version>.sha256`, the SHA-256 of the assets above;
+- `metadata-gen-<version>.sigstore.json` and `.intoto.jsonl`, the
+  provenance attestation as a Sigstore bundle and its in-toto DSSE
+  envelope.
 
-Each asset carries a GitHub build-provenance attestation, signed
-through Sigstore by the release workflow's OIDC identity. Verify a
-download with the GitHub CLI:
+The release page lists the SHA-256 of every asset. Each asset carries a
+GitHub build-provenance attestation, signed through Sigstore by the
+release workflow's OIDC identity. Verify a download with the GitHub
+CLI, online or against the attached bundle (from 0.0.12):
 
 ```bash
 gh attestation verify metadata-gen-0.0.11.cdx.json \
+  --repo sebastienrousseau/metadata-gen
+```
+
+```bash
+gh attestation verify metadata-gen-<version>.cdx.json \
+  --bundle metadata-gen-<version>.sigstore.json \
   --repo sebastienrousseau/metadata-gen
 ```
 
