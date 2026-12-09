@@ -64,7 +64,7 @@
 
 ```toml
 [dependencies]
-metadata-gen = "0.0.11"
+metadata-gen = "0.0.12"
 ```
 
 Or from the command line:
@@ -324,7 +324,7 @@ Every format and integration is a feature. The default set (`std`, `yaml`, `toml
 
 ```toml
 # YAML only, no standard library:
-metadata-gen = { version = "0.0.11", default-features = false, features = ["yaml"] }
+metadata-gen = { version = "0.0.12", default-features = false, features = ["yaml"] }
 ```
 
 A fence whose format is not compiled in is reported as `UnsupportedFormatError`, not as missing front matter.

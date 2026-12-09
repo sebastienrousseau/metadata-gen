@@ -8,7 +8,7 @@ its published source. A cell describes the
 crate's API surface, not its quality or speed; no benchmark across
 crates has been run.
 
-| Capability | `metadata-gen` 0.0.11 | `gray_matter` 0.3.2 | `yaml-front-matter` 0.1.0 | `matter` 0.1.0-alpha4 |
+| Capability | `metadata-gen` 0.0.12 | `gray_matter` 0.3.2 | `yaml-front-matter` 0.1.0 | `matter` 0.1.0-alpha4 |
 | :--- | :---: | :---: | :---: | :---: |
 | YAML front matter parsed | Yes (`noyalib`) | Yes (`yaml-rust2`, default feature `yaml`) | Yes (`serde_yaml` 0.8) | Split only |
 | TOML front matter parsed | Yes (`toml`) | Yes (feature `toml`) | No | Split only |
