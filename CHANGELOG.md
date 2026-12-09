@@ -34,6 +34,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **oxml 0.0.22.** The `html` feature's pin moves from `=0.0.13` to
+  `=0.0.22`, past GHSA-ccjf-58vf-f66c (entity references in
+  `<!ATTLIST>` defaults could take time out of proportion to the
+  input, fixed in 0.0.21) and GHSA-jxm2-mmgm-ggm5 (the streaming
+  reader's name table grew with the input, fixed in 0.0.22).
+  `extract_meta_tags` parses only a single `<meta …/>` element built
+  from the tag's attributes, with no DTD and without the streaming
+  reader, so neither path was reachable through it; the bump keeps
+  both advisories out of every lockfile (root, `fuzz` and `wasi`).
+  No code change was needed, and the meta tags extracted are the same.
 - **Off yanked serde and pin-project-lite.** serde, serde_core and
   serde_derive 1.0.229 were yanked, so `cargo audit --deny warnings`
   failed; every lockfile now resolves 1.0.230. The `fuzz` lockfile

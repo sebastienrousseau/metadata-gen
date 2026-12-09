@@ -312,8 +312,8 @@ when = "2026-11-23"
 trusted-publisher = "github:sebastienrousseau/noyalib"
 
 [[publisher.oxml]]
-version = "0.0.13"
-when = "2026-10-31"
+version = "0.0.22"
+when = "2026-12-09"
 trusted-publisher = "github:sebastienrousseau/oxml"
 
 [[publisher.pin-project-lite]]
