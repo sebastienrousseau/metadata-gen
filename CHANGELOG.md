@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Off yanked serde and pin-project-lite.** serde, serde_core and
+  serde_derive 1.0.229 were yanked, so `cargo audit --deny warnings`
+  failed; every lockfile now resolves 1.0.230. The `fuzz` lockfile
+  also moves from the yanked pin-project-lite 0.2.18 to 0.2.19, as the
+  root one already had.
 - **serde_json advisories.** `serde_json` 1.0.157 is now the minimum, so
   RUSTSEC-2026-0649 (unvalidated `RawValue` from a `Map`) and
   RUSTSEC-2026-0650 (stack overflow on deeply nested input) cannot
