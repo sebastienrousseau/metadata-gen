@@ -12,8 +12,8 @@ Two runtime dependencies share a maintainer with this crate:
 
 | Crate | Feature | Role | Requirement |
 | :--- | :--- | :--- | :--- |
-| `noyalib` | `yaml` | YAML 1.2.2 parser ([ADR-0008](adr/0008-noyalib-for-yaml.md)) | `=0.0.58` |
-| `oxml` | `html` | `<meta>` attribute and entity parsing ([ADR-0006](adr/0006-meta-extraction-on-oxml.md)) | `=0.0.13` |
+| `noyalib` | `yaml` | YAML 1.2.2 parser ([ADR-0008](adr/0008-noyalib-for-yaml.md)) | `=0.0.64` |
+| `oxml` | `html` | `<meta>` attribute and entity parsing ([ADR-0006](adr/0006-meta-extraction-on-oxml.md)) | `=0.0.22` |
 
 This is disclosed so you can weigh it: the same person maintains the
 parser that reads your front matter and the crate that calls it. It

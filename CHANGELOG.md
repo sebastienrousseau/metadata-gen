@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing page gets a 404 status, and doc.metadata-gen.com answers with
   a 301 to the same path on docs.metadata-gen.com.
 
+### CI
+
+- **The shared `docs.yml` is pinned to a commit.** It was called at
+  `@main`, which OpenSSF Scorecard flags as an unpinned dependency
+  (code-scanning alert 7). It now names the commit, like `ci.yml`.
+
 ## [0.0.12] - Unreleased
 
 ### CI
@@ -56,6 +62,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **oxml 0.0.22.** The `html` feature's pin moves from `=0.0.13` to
+  `=0.0.22`, past GHSA-ccjf-58vf-f66c (entity references in
+  `<!ATTLIST>` defaults could take time out of proportion to the
+  input, fixed in 0.0.21) and GHSA-jxm2-mmgm-ggm5 (the streaming
+  reader's name table grew with the input, fixed in 0.0.22).
+  `extract_meta_tags` parses only a single `<meta …/>` element built
+  from the tag's attributes, with no DTD and without the streaming
+  reader, so neither path was reachable through it; the bump keeps
+  both advisories out of every lockfile (root, `fuzz` and `wasi`).
+  No code change was needed, and the meta tags extracted are the same.
+- **Off yanked serde and pin-project-lite.** serde, serde_core and
+  serde_derive 1.0.229 were yanked, so `cargo audit --deny warnings`
+  failed; every lockfile now resolves 1.0.230. The `fuzz` lockfile
+  also moves from the yanked pin-project-lite 0.2.18 to 0.2.19, as the
+  root one already had.
 - **serde_json advisories.** `serde_json` 1.0.157 is now the minimum, so
   RUSTSEC-2026-0649 (unvalidated `RawValue` from a `Map`) and
   RUSTSEC-2026-0650 (stack overflow on deeply nested input) cannot
