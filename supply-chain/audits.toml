@@ -211,6 +211,13 @@ start = "2020-10-05"
 end = "2027-11-24"
 notes = "Maintainer's trust decision for #144 (2026-11-24): publisher taiki-e."
 
+[[trusted.futures-lite]]
+criteria = "safe-to-run"
+user-id = 2340 # Ellen Emilia Anna Zscheile (fogti)
+start = "2026-12-02"
+end = "2027-12-09"
+notes = "Maintainer's trust decision for #176 (2026-12-09): publisher fogti, dev-only, as for blocking."
+
 [[trusted.futures-task]]
 criteria = "safe-to-run"
 user-id = 33035 # Taiki Endo (taiki-e)

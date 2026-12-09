@@ -199,6 +199,13 @@ user-id = 33035
 user-login = "taiki-e"
 user-name = "Taiki Endo"
 
+[[publisher.futures-lite]]
+version = "2.7.0"
+when = "2026-12-02"
+user-id = 2340
+user-login = "fogti"
+user-name = "Ellen Emilia Anna Zscheile"
+
 [[publisher.futures-task]]
 version = "0.3.33"
 when = "2026-07-18"
@@ -697,82 +704,6 @@ who = "chrysn <chrysn@fsfe.org>"
 criteria = "safe-to-deploy"
 delta = "0.6.1 -> 0.7.1"
 
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "1.13.0 -> 2.0.0"
-notes = """
-No new unsafe code.
-Only internal refactors, refactors to drop local `Pending` and `Ready` Futures for core equivalents.
-Also make race futures available in no std using provided rng.
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.0.0 -> 2.0.1"
-notes = "No new code, just removes an unnecessary dependency."
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.0.1 -> 2.1.0"
-notes = """
-No new unsafe code.
-Just makes use of the `memchr` crate optional.
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.1.0 -> 2.2.0"
-notes = """
-No new unsafe code.
-Relaxes MSRV; Remove `UnPin` bound; refactor a match expressions; impl `size_hint` for `Filter`
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.2.0 -> 2.3.0"
-notes = """
-No new unsafe code.
-Adds a drain method to streams and related code. Also fix some conditional compilation flags regarding alloc and std.
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.3.0 -> 2.4.0"
-notes = """
-No new unsafe code.
-Make TryZip and Zip drop the futures when completed. Also add some Stream functionality.
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.4.0 -> 2.5.0"
-notes = """
-No new unsafe code.
-Removes `Unpin` bound on `Lines`
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.5.0 -> 2.6.0"
-notes = """
-No new unsafe code.
-Small changes to docs and adds `map_while` to stream and removes some explicit lifetimes.
-"""
-
-[[audits.ariel-os.audits.futures-lite]]
-who = "Antoine Lavandier <antoine.lavandier@inria.fr>"
-criteria = "safe-to-deploy"
-delta = "2.6.0 -> 2.6.1"
-notes = "No new unsafe code. Only docs change and import positions."
-
 [[audits.ariel-os.audits.log]]
 who = "Koen Zandberg <koen@bergzand.net>"
 criteria = "safe-to-deploy"
@@ -784,7 +715,7 @@ who = "Nick Fitzgerald <fitzgen@gmail.com>"
 criteria = "safe-to-deploy"
 user-id = 696 # Nick Fitzgerald (fitzgen)
 start = "2019-03-16"
-end = "2026-08-21"
+end = "2027-12-09"
 
 [[audits.bytecodealliance.audits.anes]]
 who = "Pat Hickey <phickey@fastly.com>"
@@ -848,12 +779,6 @@ version = "0.3.31"
 who = "Pat Hickey <p.hickey@f5.com>"
 criteria = "safe-to-deploy"
 delta = "0.3.31 -> 0.3.34"
-
-[[audits.bytecodealliance.audits.futures-lite]]
-who = "Chris Fallin <chris@cfallin.org>"
-criteria = "safe-to-deploy"
-version = "1.13.0"
-notes = "No unsafe code and fairly straightforward/expected imports for async IO primitives."
 
 [[audits.bytecodealliance.audits.futures-sink]]
 who = "Pat Hickey <pat@moreproductive.org>"
