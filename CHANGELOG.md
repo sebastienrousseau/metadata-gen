@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing page gets a 404 status, and doc.metadata-gen.com answers with
   a 301 to the same path on docs.metadata-gen.com.
 
+### CI
+
+- **The shared `docs.yml` is pinned to a commit.** It was called at
+  `@main`, which OpenSSF Scorecard flags as an unpinned dependency
+  (code-scanning alert 7). It now names the commit, like `ci.yml`.
+
 ## [0.0.12] - Unreleased
 
 ### CI

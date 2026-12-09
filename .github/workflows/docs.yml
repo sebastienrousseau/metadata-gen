@@ -59,7 +59,9 @@ jobs:
       actions: read
       pages: write
       id-token: write
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    # Pinned to a SHA (immutable) rather than @main (mutable). No tag
+    # carries `host: cloudflare` yet; move to one when it ships.
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main 2026-12-07
     with:
       type: rust
       redirect-crate: metadata_gen
