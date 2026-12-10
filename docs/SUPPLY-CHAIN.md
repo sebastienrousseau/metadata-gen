@@ -103,7 +103,7 @@ release workflow's OIDC identity. Verify a download with the GitHub
 CLI, online or against the attached bundle (from 0.0.12):
 
 ```bash
-gh attestation verify metadata-gen-0.0.11.cdx.json \
+gh attestation verify metadata-gen-0.0.12.cdx.json \
   --repo sebastienrousseau/metadata-gen
 ```
 

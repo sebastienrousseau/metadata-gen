@@ -10,7 +10,7 @@ spin_manifest_version = 2
 
 [application]
 name = "metadata-gen-frontmatter"
-version = "0.0.11"
+version = "0.0.12"
 description = "POST a Markdown document, get its front matter as JSON"
 
 [[trigger.http]]
@@ -21,7 +21,7 @@ component = "frontmatter"
 source = "../http-handler/target/wasm32-wasip2/release/metadata_gen_http_handler.wasm"
 
 [component.frontmatter.dependencies]
-"metadata-gen:lib/metadata@0.0.11" = { path = "../../../wasi/target/wasm32-wasip2/release/metadata_gen_component.wasm" }
+"metadata-gen:lib/metadata@0.0.12" = { path = "../../../wasi/target/wasm32-wasip2/release/metadata_gen_component.wasm" }
 
 [component.frontmatter.build]
 command = "cargo build --locked --release --target wasm32-wasip2 --manifest-path ../../../wasi/Cargo.toml --lib && cargo build --locked --release --target wasm32-wasip2 --manifest-path ../http-handler/Cargo.toml"

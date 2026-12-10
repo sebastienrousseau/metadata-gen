@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-10
+
 ### Changed
 
 - **The API docs move to docs.metadata-gen.com**, on Cloudflare Workers
@@ -15,14 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/metadata_gen/index.html`, every page gets security headers, a
   missing page gets a 404 status, and doc.metadata-gen.com answers with
   a 301 to the same path on docs.metadata-gen.com.
-
-### CI
-
-- **The shared `docs.yml` is pinned to a commit.** It was called at
-  `@main`, which OpenSSF Scorecard flags as an unpinned dependency
-  (code-scanning alert 7). It now names the commit, like `ci.yml`.
-
-## [0.0.12] - Unreleased
+- **futures-lite 2.7.0** for the async-reader tests (a dev-dependency),
+  trusted in `cargo vet` by publisher, as `blocking` already is.
 
 ### CI
 
@@ -44,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Highlights section of `docs/releases/vX.Y.Z.md` reaches it.
   `scripts/test-release-page.py` (`make release-page`) runs those steps
   against stubs in the `versions, examples, benches` CI job.
+- **The shared `docs.yml` is pinned to a commit.** It was called at
+  `@main`, which OpenSSF Scorecard flags as an unpinned dependency
+  (code-scanning alert 7). It now names the commit, like `ci.yml`.
 
 ### Documentation
 
