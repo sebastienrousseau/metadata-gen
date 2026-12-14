@@ -1,6 +1,12 @@
 
 # cargo-vet audits file
 
+[[audits.async-fs]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-run"
+delta = "2.2.0 -> 2.3.0"
+notes = "Delta 2.2.0 -> 2.3.0 (4 files, +19/-14): bumps rust-version to 1.85, Windows dev-dependency windows-sys to 0.101, and doc comments in src/lib.rs; zero runtime code changes, no unsafe, no build.rs."
+
 [[audits.embedded-io-async]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
