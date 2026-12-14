@@ -34,7 +34,7 @@ jobs:
       # stable channel rejects (E0554). The feature-gated items' "Available
       # on crate feature ..." badges need it.
       - name: Install Rust (nightly, as docs.rs)
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: nightly
 
@@ -61,7 +61,7 @@ jobs:
       id-token: write
     # Pinned to a SHA (immutable) rather than @main (mutable). No tag
     # carries `host: cloudflare` yet; move to one when it ships.
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main 2026-12-07
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@15f83af79eb458b313b6f9578c95dd49934c03ef # main 2026-12-07
     with:
       type: rust
       redirect-crate: metadata_gen
