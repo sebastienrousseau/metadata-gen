@@ -553,8 +553,8 @@ when = "2026-07-20"
 trusted-publisher = "github:time-rs/time"
 
 [[publisher.tokio]]
-version = "1.54.1"
-when = "2026-10-21"
+version = "1.54.2"
+when = "2026-12-11"
 user-id = 6741
 user-login = "Darksonn"
 user-name = "Alice Ryhl"
