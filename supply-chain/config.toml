@@ -33,3 +33,15 @@ url = "https://raw.githubusercontent.com/zcash/rust-ecosystem/main/supply-chain/
 
 [policy.metadata-gen]
 audit-as-crates-io = true
+
+[[exemptions.thiserror]]
+version = "2.0.24"
+criteria = "safe-to-deploy"
+
+[[exemptions.thiserror-impl]]
+version = "2.0.24"
+criteria = "safe-to-deploy"
+
+[[exemptions.tokio]]
+version = "1.55.0"
+criteria = "safe-to-deploy"
